@@ -58,7 +58,10 @@ declare module 'mongoose' {
       | undefined;
     pagination?: boolean | undefined;
     read?: ReadOptions | undefined;
-    pagingOptions: SubDocumentPagingOptions | undefined;
+    pagingOptions:
+      | SubDocumentPagingOptions
+      | SubDocumentPagingOptions[]
+      | undefined;
   }
 
   interface SubDocumentPagingOptions {
@@ -102,10 +105,14 @@ declare module 'mongoose' {
       : T
     : HydratedDocument<T, TMethods, TQueryHelpers>;
 
+  // Mongoose 9 renamed `FilterQuery` to `QueryFilter`. Reading the type from
+  // `sanitizeFilter()` resolves to the right one on every supported version.
+  type PaginateFilterQuery<T> = Parameters<typeof sanitizeFilter<T>>[0];
+
   interface PaginateModel<T, TQueryHelpers = {}, TMethods = {}>
     extends Model<T, TQueryHelpers, TMethods> {
     paginate<O extends PaginateOptions>(
-      query?: FilterQuery<T>,
+      query?: PaginateFilterQuery<T>,
       options?: O,
       callback?: (
         err: any,
@@ -114,7 +121,7 @@ declare module 'mongoose' {
     ): Promise<PaginateResult<PaginateDocument<T, TMethods, TQueryHelpers, O>>>;
 
     paginate<UserType = T, O extends PaginateOptions = PaginateOptions>(
-      query?: FilterQuery<T>,
+      query?: PaginateFilterQuery<T>,
       options?: O,
       callback?: (
         err: any,
@@ -127,7 +134,7 @@ declare module 'mongoose' {
     >;
 
     paginate<UserType = T>(
-      query?: FilterQuery<T>,
+      query?: PaginateFilterQuery<T>,
       options?: PaginateOptions,
       callback?: (
         err: any,
@@ -140,6 +147,15 @@ declare module 'mongoose' {
         PaginateDocument<UserType, TMethods, TQueryHelpers, PaginateOptions>
       >
     >;
+
+    paginateSubDocs<UserType = T>(
+      query: PaginateFilterQuery<T>,
+      options: SubPaginateOptions,
+      callback?: (
+        err: any,
+        result: HydratedDocument<UserType, TMethods, TQueryHelpers> | null
+      ) => void
+    ): Promise<HydratedDocument<UserType, TMethods, TQueryHelpers>>;
   }
 
   // @ts-ignore
@@ -185,7 +201,7 @@ declare namespace _ {
   class PaginationParameters<T, O extends mongoose.PaginateOptions> {
     constructor(request: { query?: Record<string, any> });
     getOptions: () => O;
-    getQuery: () => mongoose.FilterQuery<T>;
-    get: () => [mongoose.FilterQuery<T>, O];
+    getQuery: () => mongoose.PaginateFilterQuery<T>;
+    get: () => [mongoose.PaginateFilterQuery<T>, O];
   }
 }
