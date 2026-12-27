@@ -656,6 +656,41 @@ describe('mongoose-paginate', function () {
     expect(result.user.docs[0].age).to.equal(3);
   });
 
+  it('Sub documents pagination with top-level populate', async () => {
+    const pagingOptions = () => ({ populate: 'user', page: 1, limit: 3 });
+
+    for (const populate of ['author', { path: 'author' }, ['author']]) {
+      const result = await Book.paginateSubDocs(
+        { title: 'Book #1' },
+        { populate, pagingOptions: pagingOptions() }
+      );
+      expect(result.author.name).to.equal('Arthur Conan Doyle');
+      expect(result.user.docs).to.have.length(3);
+    }
+  });
+
+  it('Sub documents pagination rejects when populate fails', async () => {
+    const options = () => ({
+      pagingOptions: { populate: { path: 'user', model: 'NotRegistered' } },
+    });
+
+    let error;
+    try {
+      await Book.paginateSubDocs({ title: 'Book #1' }, options());
+    } catch (err) {
+      error = err;
+    }
+    expect(error).to.be.an.instanceOf(mongoose.Error.MissingSchemaError);
+
+    let callbackError;
+    await Book.paginateSubDocs({ title: 'Book #1' }, options(), (err) => {
+      callbackError = err;
+    }).catch(() => {});
+    expect(callbackError).to.be.an.instanceOf(
+      mongoose.Error.MissingSchemaError
+    );
+  });
+
   /*
   it('2dsphere', function () {
     var query = {

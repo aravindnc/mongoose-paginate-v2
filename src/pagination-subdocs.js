@@ -136,52 +136,56 @@ function paginateSubDocs(query, options, callback) {
     mQuery.select(select);
   }
 
-  return new Promise((resolve, reject) => {
-    mQuery
-      .exec()
-      .then((result) => {
-        let newPopulate = [];
+  return mQuery
+    .exec()
+    .then((result) => {
+      let newPopulate = [];
 
-        if (populate) {
-          newPopulate.push(newPopulate);
-        }
+      if (populate) {
+        newPopulate = newPopulate.concat(populate);
+      }
 
-        if (pagination && pagingOptions) {
-          if (Array.isArray(pagingOptions)) {
-            pagingOptions.forEach((option) => {
-              let populate = getSubDocsPopulate(option);
-              option.count = result[populate.path].length;
-              newPopulate.push(populate);
-            });
-          } else {
-            let populate = getSubDocsPopulate(pagingOptions);
-            pagingOptions.count = result[populate.path].length;
+      if (pagination && pagingOptions) {
+        if (Array.isArray(pagingOptions)) {
+          pagingOptions.forEach((option) => {
+            let populate = getSubDocsPopulate(option);
+            option.count = result[populate.path].length;
             newPopulate.push(populate);
-          }
+          });
+        } else {
+          let populate = getSubDocsPopulate(pagingOptions);
+          pagingOptions.count = result[populate.path].length;
+          newPopulate.push(populate);
         }
+      }
 
-        populateResult(result, newPopulate).then((paginatedResult) => {
-          // convert paginatedResult to pagination docs
-          if (pagination && pagingOptions) {
-            if (Array.isArray(pagingOptions)) {
-              pagingOptions.forEach((option) => {
-                constructDocs(paginatedResult, option);
-              });
-            } else {
-              constructDocs(paginatedResult, pagingOptions);
-            }
-          }
+      return populateResult(result, newPopulate);
+    })
+    .then((paginatedResult) => {
+      // convert paginatedResult to pagination docs
+      if (pagination && pagingOptions) {
+        if (Array.isArray(pagingOptions)) {
+          pagingOptions.forEach((option) => {
+            constructDocs(paginatedResult, option);
+          });
+        } else {
+          constructDocs(paginatedResult, pagingOptions);
+        }
+      }
 
-          callback && callback(null, paginatedResult);
-          resolve(paginatedResult);
-        });
-      })
-      .catch((err) => {
+      return paginatedResult;
+    })
+    .then(
+      (paginatedResult) => {
+        callback && callback(null, paginatedResult);
+        return paginatedResult;
+      },
+      (err) => {
         console.error(err.message);
         callback && callback(err, null);
-        reject(err);
-      });
-  });
+        throw err;
+      }
+    );
 }
 
 module.exports = paginateSubDocs;
