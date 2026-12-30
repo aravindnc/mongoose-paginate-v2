@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.9.6
+
+[2026-12-31]
+
+- Chore: limit published npm package files to `dist` and `index.d.ts` (#245)
+- Fix: properly handle top-level `populate` and settle promise on populate failure in `paginateSubDocs` (#244)
+- Fix(types): support Mongoose 9 and declare `paginateSubDocs` (#243)
+
 ## v1.9.5
 
 [2026-06-18]
