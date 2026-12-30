@@ -1,4 +1,4 @@
-![Banner](static/banner.jpg)
+![Banner](https://raw.githubusercontent.com/aravindnc/mongoose-paginate-v2/main/static/banner.jpg)
 
 # mongoose-paginate-v2
 

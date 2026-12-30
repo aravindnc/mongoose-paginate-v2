@@ -4,6 +4,10 @@
   "description": "A custom pagination library for Mongoose with customizable labels.",
   "main": "dist/index.js",
   "types": "index.d.ts",
+  "files": [
+    "dist",
+    "index.d.ts"
+  ],
   "scripts": {
     "test": "mocha tests/*.js -R spec --ui bdd --timeout 9999999",
     "prepare": "babel src -d dist",
