@@ -645,6 +645,7 @@ describe('mongoose-paginate', function () {
 
     const result = await Book.paginateSubDocs(query, option);
     expect(result.user.docs).to.have.length(3);
+    expect(result.user.totalDocs).to.equal(10);
     expect(result.user.totalPages).to.equal(4);
     expect(result.user.page).to.equal(2);
     expect(result.user.limit).to.equal(3);
@@ -654,6 +655,35 @@ describe('mongoose-paginate', function () {
     expect(result.user.nextPage).to.equal(3);
     expect(result.user.pagingCounter).to.equal(4);
     expect(result.user.docs[0].age).to.equal(3);
+  });
+
+  it('Sub documents pagination of an empty list', async () => {
+    const book = await Book.create({ title: 'Without users', user: [] });
+
+    try {
+      const result = await Book.paginateSubDocs(
+        { _id: book._id },
+        { pagingOptions: { populate: 'user', page: 1, limit: 3 } }
+      );
+      expect(result.user.docs).to.have.length(0);
+      expect(result.user.totalDocs).to.equal(0);
+      expect(result.user.totalPages).to.equal(1);
+      expect(result.user.page).to.equal(1);
+      expect(result.user.hasPrevPage).to.equal(false);
+      expect(result.user.hasNextPage).to.equal(false);
+    } finally {
+      await Book.deleteOne({ _id: book._id });
+    }
+  });
+
+  it('Sub documents pagination of a single reference', async () => {
+    const result = await Book.paginateSubDocs(
+      { title: 'Book #1' },
+      { pagingOptions: { populate: 'author', page: 1, limit: 3 } }
+    );
+    expect(result.author.docs.name).to.equal('Arthur Conan Doyle');
+    expect(result.author.totalDocs).to.equal(1);
+    expect(result.author.totalPages).to.equal(1);
   });
 
   it('Sub documents pagination with top-level populate', async () => {

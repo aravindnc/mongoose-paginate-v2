@@ -70,7 +70,8 @@ function paginateSubDocs(query, options, callback) {
     // set default meta
     const meta = {
       docs: paginatedDocs,
-      totalDocs: count || 1,
+      // a single ObjectId reference has no length, so count is undefined
+      totalDocs: count ?? 1,
       limit: limit,
       page: page,
       prevPage: null,
